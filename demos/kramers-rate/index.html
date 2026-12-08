@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From equilibrium to a rate: the survival probability q(y,t)</title>
+<meta name="description" content="Switch on an absorbing wall while walkers are in equilibrium in a double well, and watch the ratio q = p/P, the net flux and the survival probability settle into a steady escape rate.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="../../shared/demo.css?v=5">
+<link rel="stylesheet" href="../../shared/kramers.css?v=1">
+</head>
+<body class="demo-body">
+
+<header class="page-head">
+  <a class="back" href="../../index.html">&larr; All demos</a>
+  <p class="eyebrow">Physical chemistry · interactive</p>
+  <h1>From equilibrium to a <em>rate</em></h1>
+  <p class="lede">Walkers fill a double well in equilibrium. At <var>t</var> = 0 an absorbing wall switches on. The walkers next to it are lost first, then the loss spreads, and soon a single profile survives and decays at a steady rate. Follow the ratio <var>q</var> = <var>p</var>/<var>P</var> from 1 to that profile and see where the <strong>escape rate</strong> and the <strong>mean first-passage time</strong> come from.</p>
+</header>
+
+<main>
+
+<section class="card formula" aria-label="Definitions">
+  <math display="block"><mi>p</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi>q</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>,</mo><mspace width="1em"></mspace><mi>P</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup></mrow><mrow><msub><mi>Z</mi><mrow><mi mathvariant="normal">tot</mi></mrow></msub></mrow></mfrac><mo>,</mo><mspace width="1em"></mspace><mi>q</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mn>0</mn><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="1em"></mspace><mi>q</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub><mo>,</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mn>0</mn></math>
+  <p class="caption"><var>p</var> is the density of walkers not yet absorbed and <var>P</var> is the equilibrium density without the wall. By detailed balance <var>q</var>(<var>y</var>, <var>t</var>) is also the <strong>survival probability</strong> <var>S</var>(<var>y</var>, <var>t</var>) of a walker that starts at <var>y</var>. Units: <var>β</var> = <var>D</var> = 1, so energies are in <var>k</var><sub>B</sub><var>T</var> and time is in length<sup>2</sup>/<var>D</var>.</p>
+</section>
+
+<section class="card" aria-labelledby="sim-title">
+  <h2 id="sim-title" class="sr-only">Simulation</h2>
+
+  <div class="toolbar sticky">
+    <div class="group">
+      <button class="btn primary" id="play" type="button">Pause</button>
+      <button class="btn" id="replay" type="button">Replay</button>
+    </div>
+    <label class="slider time-slider">
+      <span class="slider-top"><span>Time <var>t</var> (logarithmic scale)</span><output id="t-out"></output></span>
+      <input id="tk" type="range" min="0" max="320" step="1" value="0">
+    </label>
+  </div>
+
+  <div class="stage">
+    <figure class="panel">
+      <p class="plot-title">Equilibrium <var>P</var>(<var>y</var>) and the density <var>p</var>(<var>y</var>,<var>t</var>)</p>
+      <canvas id="c-p" class="k-plot k-tall" aria-label="Plot against position of the equilibrium density P, dashed, and the density p of walkers not yet absorbed, filled, with the double-well energy in grey. At the start the two coincide; the wall then drains the region next to it. Drag to move the position y."></canvas>
+      <div id="ro-p" class="readout" aria-live="off"></div>
+      <p class="caption">The wall drains its neighbourhood first. The right well, part of the equilibrium ensemble, is lost on a short timescale. After that <var>p</var> in the left well keeps its equilibrium shape and only shrinks.</p>
+    </figure>
+    <figure class="panel">
+      <p class="plot-title">The ratio <var>q</var> = <var>p</var>/<var>P</var></p>
+      <label class="check"><input id="norm" type="checkbox"> rescale so <var>q</var> is 1 at the well bottom</label>
+      <canvas id="c-q" class="k-plot k-tall" aria-label="Plot of q against position at the chosen time, with fainter curves for earlier times and a dashed curve for the settled shape. q starts at 1 everywhere and ends flat in the left well and falling across the barrier. Drag to move the position y."></canvas>
+      <div id="ro-q" class="readout" aria-live="off"></div>
+      <p class="caption">Fainter curves are earlier times (<var>t</var>/2, <var>t</var>/4, <var>t</var>/8, <var>t</var>/16). Once the dashed settled shape, computed from the nested integral, and the solid curve coincide, the profile has settled.</p>
+    </figure>
+  </div>
+
+  <div class="stage">
+    <figure class="panel">
+      <p class="plot-title">Net flux <var>J</var>(<var>y</var>,<var>t</var>)</p>
+      <canvas id="c-j" class="k-plot" aria-label="Plot of the net flux of probability across each position. It rises through the left well, then is flat across the barrier out to the wall. A dashed curve shows the rate k times the population behind each position. Drag to move the position y."></canvas>
+      <div id="ro-j" class="readout" aria-live="off"></div>
+      <p class="caption"><var>J</var> = −<var>D</var>&thinsp;<var>P</var>&thinsp;∂<sub><var>y</var></sub><var>q</var>. Once settled, <var>J</var> rises through the well, where the population supplies it, and is flat across the barrier and out to the wall. The dashed curve is <var>k</var>(<var>t</var>) times the population behind <var>y</var>, where <var>k</var> = <var>J</var><sub>wall</sub>/<var>N</var>. The vertical axis rescales at every time.</p>
+      <label class="check"><input id="log3" type="checkbox"> log scale for the three plots below</label>
+      <canvas id="c-fa" class="k-plot k-mini" aria-label="The equilibrium density P against position."></canvas>
+      <canvas id="c-fb" class="k-plot k-mini" aria-label="Minus the slope of q against position."></canvas>
+      <canvas id="c-fc" class="k-plot k-mini last" aria-label="The product of the two, the net flux J against position."></canvas>
+      <div id="ro-f" class="readout" aria-live="off"></div>
+      <p class="caption"><b>Why the flux is flat on the plateau.</b> <var>J</var> is the product of two factors that vary in opposite directions. <var>P</var> is large in the wells and smallest at the barrier top. −∂<sub><var>y</var></sub><var>q</var> is small in the wells, where <var>q</var> is nearly flat, and largest at the barrier top. Where <var>P</var> is small, <var>q</var> must be steep to carry the same current. On the plateau −∂<sub><var>y</var></sub><var>q</var> ∝ <var>e</var><sup><var>β</var><var>U</var></sup>, the resistance profile. On the log scale the two curves are mirror images across the plateau, so their logs add to a constant.</p>
+    </figure>
+    <figure class="panel">
+      <p class="plot-title">One-way fluxes: why the return flux is diminished</p>
+      <canvas id="c-ow" class="k-plot k-tall" aria-label="Plot on a logarithmic axis of the rightward and leftward one-way fluxes through each position, and their difference, the net flux. In the well the one-way fluxes are large and nearly equal. Drag to move the position y."></canvas>
+      <div id="ro-ow" class="readout" aria-live="off"></div>
+      <p class="caption">At equilibrium the rightward and leftward one-way fluxes through any point are equal (detailed balance), so the net flux is zero. Count crossings of a window of length <var>ℓ</var> around <var>y</var>. The rightward count is proportional to <var>q</var> at the left edge of the window, the leftward count to <var>q</var> at the right edge, with the same equilibrium traffic <var>Φ</var>(<var>y</var>) = 1/(<var>Z</var><sub>tot</sub><var>R</var><sub><var>ℓ</var></sub>(<var>y</var>)), where <var>R</var><sub><var>ℓ</var></sub> is the resistance of the window. In the well the two are large and nearly equal and their tiny difference is the net flux. The ratio departs from 1 only where <var>q</var> drops. Both fall at the barrier, because <var>Φ</var> is smallest there. The one-way counts depend on <var>ℓ</var>; the net does not.</p>
+    </figure>
+  </div>
+
+  <div class="stage">
+    <figure class="panel">
+      <p class="plot-title">Settling into a rate</p>
+      <canvas id="c-rate" class="k-plot k-static" aria-label="Plot on logarithmic axes of the instantaneous escape rate against time. The rate starts large and settles onto a plateau at one over the mean first-passage time."></canvas>
+      <div id="ro-rate" class="readout" aria-live="off"></div>
+      <p class="caption">The rate <var>k</var>(<var>t</var>) = <var>J</var><sub>wall</sub>(<var>t</var>)/<var>N</var>(<var>t</var>), where <var>N</var>(<var>t</var>) is the fraction of the equilibrium ensemble not yet absorbed. It starts large (the wall drains whatever sits next to it), then settles to a plateau at 1/<var>τ</var>, evaluated at the well bottom. After the plateau escape has a single rate.</p>
+    </figure>
+    <figure class="panel">
+      <p class="plot-title">Survival probability and the mean time as an area</p>
+      <canvas id="c-s" class="k-plot k-static" aria-label="Plot of the survival probability against time for a walker starting at the chosen position, with the area under it shaded up to the current time, and the survival of the whole ensemble dashed."></canvas>
+      <div id="ro-s" class="readout" aria-live="off"></div>
+      <p class="caption">Solid: <var>S</var>(<var>y</var>, <var>t</var>) for a walker that starts at the chosen <var>y</var> (this is <var>q</var> at that <var>y</var>). Dashed: <var>N</var>(<var>t</var>), the survival of the whole equilibrium ensemble. The shaded area up to the current time is the running integral of <var>S</var>; its total is the mean first-passage time <var>τ</var>(<var>y</var>). The time axis is linear and adapts to <var>τ</var>(<var>y</var>).</p>
+    </figure>
+  </div>
+
+  <div class="stage">
+    <figure class="panel wide">
+      <p class="plot-title">Check: the area under <var>S</var> against the nested integral, for every start position</p>
+      <canvas id="c-check" class="k-plot" aria-label="Plot of the mean first-passage time against start position: a line from the nested integral and dots from integrating the numerical survival probability over time. They coincide."></canvas>
+      <div id="ro-check" class="readout" aria-live="off"></div>
+      <p class="caption">Dots: <math><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi>q</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi></math>, obtained by integrating the numerical solution over time. Line: the nested integral
+        <math display="block"><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>D</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><mi>y</mi></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>′</mo><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mrow><mo lspace="0" rspace="0">(</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><mi>y</mi><mo>′</mo></mrow></msubsup><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi><mo lspace="0" rspace="0">)</mo></mrow><mi mathvariant="normal">d</mi><mi>y</mi><mo>′</mo><mo>.</mo></math>
+        The two are computed independently.</p>
+    </figure>
+  </div>
+
+  <div class="controls">
+    <label class="slider">
+      <span class="slider-top"><span>Barrier height <var>E</var><sub>b</sub> (<var>k</var><sub>B</sub><var>T</var>)</span><output id="Eb-out"></output></span>
+      <input id="Eb" type="range" min="0" max="8" step="0.1">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Tilt <var>a</var> (positive: left well deeper)</span><output id="a-out"></output></span>
+      <input id="a" type="range" min="-1.5" max="1.5" step="0.05">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Absorbing wall <var>x</var><sub>abs</sub></span><output id="xabs-out"></output></span>
+      <input id="xabs" type="range" min="-0.8" max="1.4" step="0.01">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Start position <var>y</var> (also set by dragging)</span><output id="y-out"></output></span>
+      <input id="y" type="range" min="-2" max="1.9" step="0.01">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Counting window <var>ℓ</var> (one-way fluxes)</span><output id="ell-out"></output></span>
+      <input id="ell" type="range" min="0.02" max="0.6" step="0.01">
+    </label>
+  </div>
+
+  <dl class="stats" aria-label="Live statistics">
+    <div><dt>Time <var>t</var></dt><dd id="st-t">–</dd></div>
+    <div><dt><var>t</var> / <var>τ</var>(well)</dt><dd id="st-tt">–</dd></div>
+    <div><dt>Ensemble remaining <var>N</var></dt><dd id="st-N">–</dd></div>
+    <div><dt>Rate <var>k</var> · <var>τ</var>(well)</dt><dd id="st-k">–</dd></div>
+    <div><dt><var>τ</var>(well), integrals</dt><dd id="st-tau">–</dd></div>
+  </dl>
+</section>
+
+<section class="lesson">
+  <div class="col">
+    <h2>What you are seeing</h2>
+    <ol class="steps">
+      <li><strong>Equilibrium, then a wall.</strong> At <var>t</var> = 0 the walkers are spread as <var>P</var>(<var>y</var>) ∝ <var>e</var><sup>−<var>β</var><var>U</var></sup> and the wall switches on. Nothing has moved yet, so <var>q</var> = <var>p</var>/<var>P</var> = 1 everywhere.</li>
+      <li><strong><var>q</var> is a survival probability.</strong> By detailed balance <var>q</var>(<var>y</var>, <var>t</var>) is the probability that a walker started at <var>y</var> has not yet reached the wall at time <var>t</var>. It is 1 at the start and 0 at the wall.</li>
+      <li><strong>Settling.</strong> The wall drains its neighbourhood first. The right well, part of the equilibrium ensemble, is lost quickly. Then <var>q</var> takes a steady shape, flat in the left well and falling across the barrier, and only its amplitude decays, as <var>e</var><sup>−<var>t</var>/<var>τ</var></sup>.</li>
+      <li><strong>The rate.</strong> In that settled state the current into the wall is <var>J</var> = <var>N</var>/<var>τ</var> (flux over population). Its value is set by the resistance of the barrier, which is why the barrier controls <var>τ</var>.</li>
+    </ol>
+  </div>
+
+  <div class="col">
+    <h2>Try this</h2>
+    <ol class="try">
+      <li>Press <b>Replay</b> and watch the <var>q</var> plot. When does the solid curve stop changing shape relative to the dashed one? Compare with the time at which the rate <var>k</var>(<var>t</var>) levels off.</li>
+      <li>In the density plot, what is lost first? Why does the ensemble remaining <var>N</var> drop to about ½ so quickly, and then change slowly?</li>
+      <li>In the flux plot, once settled, why is <var>J</var> flat across the barrier but not through the left well? (The dashed curve is a hint.)</li>
+      <li>Look at the three small plots under the flux plot. At the barrier top <var>P</var> is tiny but −∂<sub><var>y</var></sub><var>q</var> is large. Switch on the log scale: what do the two curves do across the barrier?</li>
+      <li>In the one-way flux plot, change the window <var>ℓ</var>. Which curves change, and which does not? Where is the ratio of reverse to forward flux closest to 1, and where does it fall?</li>
+      <li>Raise <var>E</var><sub>b</sub> from 3 to 6. Does the time to settle change much? Does the final rate? Which depends exponentially on the barrier?</li>
+      <li>Move the start <var>y</var> into the right well. How does the survival curve change, and why is the area so much smaller than for a start in the left well?</li>
+      <li>Weaken the barrier (<var>E</var><sub>b</sub> ≈ 0.5). Does <var>k</var>(<var>t</var>) still level off? What does that say about when a single rate makes sense?</li>
+    </ol>
+  </div>
+</section>
+
+<details class="card model-note">
+  <summary>Why <math><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi>S</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi></math></summary>
+  <p>Let <var>T</var> be the first-passage time of a particle that starts at <var>y</var>, so that <var>S</var>(<var>y</var>, <var>t</var>) = Prob(<var>T</var> &gt; <var>t</var>). Write <var>T</var> as an area:</p>
+  <math display="block"><mi>T</mi><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi>Θ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>,</mo></math>
+  <p>where <var>Θ</var>(<var>s</var>) equals 1 for <var>s</var> &gt; 0 and 0 otherwise. The integrand is 1 while <var>t</var> &lt; <var>T</var> (the particle has not yet been absorbed) and 0 afterward, so the area is <var>T</var>. Now average over particles. The integrand is non-negative, so the average can be taken inside the integral:</p>
+  <math display="block"><mo>⟨</mo><mi>T</mi><mo>⟩</mo><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mo>⟨</mo><mi>Θ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>T</mi><mo>−</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>⟩</mo><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi mathvariant="normal">Prob</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>T</mi><mo>&gt;</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi>S</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>.</mo></math>
+  <p>The area under the survival curve is the mean first-passage time. For example, <var>S</var> = <var>e</var><sup>−<var>t</var>/<var>τ</var></sup> gives <math><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>t</mi><mo lspace="0" rspace="0">/</mo><mi>τ</mi></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><mi>τ</mi></math>. The survival-probability plot shows the area accumulating for any start position, and the check plot confirms numerically that it equals the nested integral at every <var>y</var>.</p>
+</details>
+
+<details class="card model-note">
+  <summary>From <var>q</var> to the nested integral, step by step (where the “−1” and <var>τ</var>′ come from)</summary>
+  <p>Notation. The domain is <var>x</var><sub><var>L</var></sub> ≤ <var>y</var> ≤ <var>x</var><sub>abs</sub>, with a reflecting edge at <var>x</var><sub><var>L</var></sub> (this stands for −∞ in the usual statement of the formula) and an absorbing wall at <var>x</var><sub>abs</sub>. The start position is <var>x</var><sub>0</sub>. The symbols <var>y</var> and <var>z</var> are position variables, and <var>z</var> is used for integration variables.</p>
+  <ol class="steps">
+    <li><b>Backward equation.</b> Because <var>q</var> = <var>S</var>, it obeys the equation in the <em>starting position</em> <var>y</var>:
+      <math display="block"><mfrac><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mo>=</mo><mi>D</mi><mspace width="0.17em"></mspace><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mfrac><mrow><mo>∂</mo></mrow><mrow><mo>∂</mo><mi>y</mi></mrow></mfrac><mrow><mo lspace="0" rspace="0">[</mo><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mfrac><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>y</mi></mrow></mfrac><mo lspace="0" rspace="0">]</mo></mrow><mo>.</mo></math></li>
+    <li><b>Define the mean time.</b> The function
+      <math display="block"><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>≡</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi>S</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi></math>
+      depends on the starting position. Its derivative <var>τ</var>′(<var>y</var>) = d<var>τ</var>/d<var>y</var> is the change in mean time per unit change of the start position. It is negative, because starting closer to the wall means a shorter wait.</li>
+    <li><b>Integrate the equation over time</b>, from <var>t</var> = 0 to ∞. The left side is a derivative in <var>t</var>, so by the fundamental theorem of calculus
+      <math display="block"><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mfrac><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>t</mi></mrow></mfrac><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><mi>S</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi mathvariant="normal">∞</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>−</mo><mi>S</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mn>0</mn><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mn>0</mn><mo>−</mo><mn>1</mn><mo>=</mo><mo form="prefix">−</mo><mn>1</mn><mo>.</mo></math>
+      Every particle is eventually absorbed, so <var>S</var>(<var>y</var>, ∞) = 0, and at <var>t</var> = 0 no particle that starts at <var>y</var> &lt; <var>x</var><sub>abs</sub> has been absorbed, so <var>S</var>(<var>y</var>, 0) = 1. On the right side, the <var>y</var>-derivatives and the <var>t</var>-integral are both linear operations, so the derivatives can be moved outside the time integral, where they act on <var>τ</var>:
+      <math display="block"><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi>D</mi><mspace width="0.17em"></mspace><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mfrac><mrow><mo>∂</mo></mrow><mrow><mo>∂</mo><mi>y</mi></mrow></mfrac><mrow><mo lspace="0" rspace="0">[</mo><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mfrac><mrow><mo>∂</mo><mi>S</mi></mrow><mrow><mo>∂</mo><mi>y</mi></mrow></mfrac><mo lspace="0" rspace="0">]</mo></mrow><mi mathvariant="normal">d</mi><mi>t</mi><mo>=</mo><mi>D</mi><mspace width="0.17em"></mspace><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mfrac><mrow><mi mathvariant="normal">d</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>y</mi></mrow></mfrac><mrow><mo lspace="0" rspace="0">[</mo><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mfrac><mrow><mi mathvariant="normal">d</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>y</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi>S</mi><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo lspace="0" rspace="0">]</mo></mrow><mo>.</mo></math></li>
+    <li><b>Ordinary differential equation for <var>τ</var>.</b> Equating the two sides,
+      <math display="block"><mi>D</mi><mspace width="0.17em"></mspace><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mfrac><mrow><mi mathvariant="normal">d</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>y</mi></mrow></mfrac><mrow><mo lspace="0" rspace="0">[</mo><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi>τ</mi><mo>′</mo><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo lspace="0" rspace="0">]</mo></mrow><mo>=</mo><mo form="prefix">−</mo><mn>1</mn><mo>.</mo></math>
+      This is where <var>τ</var>′ comes from: the equation contains ∂/∂<var>y</var>, and after the time integral that derivative acts on <var>τ</var>. Units: <var>D</var>/length<sup>2</sup> times a time is dimensionless, matching −1.</li>
+    <li><b>Boundary conditions.</b> At the reflecting edge ∂<var>S</var>/∂<var>y</var> = 0 for all <var>t</var>, so <var>τ</var>′(<var>x</var><sub><var>L</var></sub>) = 0. At the absorbing wall <var>S</var> = 0 for all <var>t</var>, so <var>τ</var>(<var>x</var><sub>abs</sub>) = 0.</li>
+    <li><b>First integration.</b> The equation in step 4 holds at every position, so write it with <var>z</var> in place of <var>y</var> and multiply by <var>e</var><sup>−<var>β</var><var>U</var>(<var>z</var>)</sup>/<var>D</var>:
+      <math display="block"><mfrac><mrow><mi mathvariant="normal">d</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>z</mi></mrow></mfrac><mrow><mo lspace="0" rspace="0">[</mo><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi>τ</mi><mo>′</mo><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo lspace="0" rspace="0">]</mo></mrow><mo>=</mo><mo form="prefix">−</mo><mfrac><mrow><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup></mrow><mrow><mi>D</mi></mrow></mfrac><mo>.</mo></math>
+      The left side is a derivative of a known combination. Integrate both sides over <var>z</var> from <var>x</var><sub><var>L</var></sub> to <var>y</var>. The integral of a derivative is the difference of the function at the two ends:
+      <math display="block"><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi>τ</mi><mo>′</mo><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>−</mo><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mi>L</mi></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi>τ</mi><mo>′</mo><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mi>L</mi></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mo form="prefix">−</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>D</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><mi>y</mi></mrow></msubsup><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi><mo>.</mo></math>
+      The second term on the left vanishes because <var>τ</var>′(<var>x</var><sub><var>L</var></sub>) = 0. Defining
+      <math display="block"><mi>Z</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>≡</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><mi>y</mi></mrow></msubsup><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi><mo>,</mo></math>
+      we get
+      <math display="block"><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi>τ</mi><mo>′</mo><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mo form="prefix">−</mo><mfrac><mrow><mi>Z</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow><mrow><mi>D</mi></mrow></mfrac><mspace width="1em"></mspace><mo>⟹</mo><mspace width="1em"></mspace><mo form="prefix">−</mo><mi>τ</mi><mo>′</mo><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup></mrow><mrow><mi>D</mi></mrow></mfrac><mspace width="0.17em"></mspace><mi>Z</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>.</mo></math>
+      The “−1” of step 3 has become the Boltzmann weight accumulated behind <var>y</var>: each position behind <var>y</var> contributes its share <var>e</var><sup>−<var>β</var><var>U</var>(<var>z</var>)</sup>&thinsp;d<var>z</var> of the clock. <em>Check with <var>U</var> = 0:</em> the equation is <var>D</var><var>τ</var>'' = −1, so <var>τ</var>′(<var>y</var>) = −(<var>y</var> − <var>x</var><sub><var>L</var></sub>)/<var>D</var>, which equals −<var>Z</var>(<var>y</var>)/<var>D</var> because <var>Z</var>(<var>y</var>) = <var>y</var> − <var>x</var><sub><var>L</var></sub>.</li>
+    <li><b>Second integration.</b> Now <var>τ</var>′(<var>y</var>) is a known function. Integrate it over <var>y</var> from <var>x</var><sub>0</sub> to <var>x</var><sub>abs</sub>, using <var>τ</var>(<var>x</var><sub>abs</sub>) = 0:
+      <math display="block"><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><mi>τ</mi><mo>′</mo><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>y</mi><mo>=</mo><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>−</mo><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mo form="prefix">−</mo><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>.</mo></math>
+      Substituting <var>τ</var>′ from step 6 and cancelling the minus signs,
+      <math display="block"><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>D</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi>Z</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>y</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>D</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><mi mathvariant="normal">d</mi><mi>y</mi><mspace width="0.28em"></mspace><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><mi>y</mi></mrow></msubsup><mi mathvariant="normal">d</mi><mi>z</mi><mspace width="0.28em"></mspace><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mo>.</mo></math>
+      <em>Check with <var>U</var> = 0:</em> the formula reduces to
+      <math display="block"><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><msup><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>L</mi></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><msub><mi>x</mi><mi>L</mi></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mn>2</mn></msup></mrow><mrow><mn>2</mn><mi>D</mi></mrow></mfrac><mo>,</mo></math>
+      which is the diffusion time.</li>
+  </ol>
+</details>
+
+<details class="card model-note">
+  <summary>From <var>q</var> to a rate: the quasi-steady argument, step by step</summary>
+  <p>Take the settled state. On the plateau (the barrier top and beyond, up to the wall) the current <var>J</var> is constant. Let <var>q</var><sub>0</sub> be the value of <var>q</var> in the well, where <var>q</var> is flat. Let <var>P</var>(<var>y</var>) = <var>e</var><sup>−<var>β</var><var>U</var>(<var>y</var>)</sup>/<var>Z</var><sub>tot</sub>, where <math><msub><mi>Z</mi><mrow><mi mathvariant="normal">tot</mi></mrow></msub><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi></math> is the weight of the whole domain, and let <var>y</var><sub>w</sub> be a point in the well, for example its bottom.</p>
+  <ol class="steps">
+    <li><b>Rate.</b> The population still unabsorbed is <math><mi>N</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><mi>p</mi><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>y</mi></math>, and d<var>N</var>/d<var>t</var> = −<var>J</var><sub>wall</sub>, because the only loss is the current into the wall. In the settled state <var>N</var> decays as <var>e</var><sup>−<var>t</var>/<var>τ</var></sup>, so <var>J</var> = <var>N</var>/<var>τ</var>, that is,
+      <math display="block"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>τ</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>J</mi></mrow><mrow><mi>N</mi></mrow></mfrac><mo>.</mo></math></li>
+    <li><b>Shape of <var>q</var> on the plateau.</b> Since <var>J</var> = −<var>D</var>&thinsp;<var>P</var>&thinsp;<var>q</var>′ is constant there and <var>P</var> = <var>e</var><sup>−<var>β</var><var>U</var></sup>/<var>Z</var><sub>tot</sub>,
+      <math display="block"><mi>q</mi><mo>′</mo><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mo form="prefix">−</mo><mfrac><mrow><mi>J</mi></mrow><mrow><mi>D</mi><mspace width="0.17em"></mspace><mi>P</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></mfrac><mo>=</mo><mo form="prefix">−</mo><mfrac><mrow><mi>J</mi><mspace width="0.17em"></mspace><msub><mi>Z</mi><mrow><mi mathvariant="normal">tot</mi></mrow></msub></mrow><mrow><mi>D</mi></mrow></mfrac><mspace width="0.17em"></mspace><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mo>.</mo></math>
+      Integrate from <var>y</var> to the wall, with <var>q</var>(<var>x</var><sub>abs</sub>) = 0:
+      <math display="block"><mi>q</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>J</mi><mspace width="0.17em"></mspace><msub><mi>Z</mi><mrow><mi mathvariant="normal">tot</mi></mrow></msub></mrow><mrow><mi>D</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><mi>y</mi></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi><mo>.</mo></math></li>
+    <li><b>Fix <var>J</var> by matching to the well.</b> At the well <var>q</var> = <var>q</var><sub>0</sub>. With <math><mi>R</mi><mo>≡</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>y</mi><mrow><mi mathvariant="normal">w</mi></mrow></msub></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi></math>,
+      <math display="block"><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mfrac><mrow><mi>J</mi><mspace width="0.17em"></mspace><msub><mi>Z</mi><mrow><mi mathvariant="normal">tot</mi></mrow></msub></mrow><mrow><mi>D</mi></mrow></mfrac><mspace width="0.17em"></mspace><mi>R</mi><mspace width="1em"></mspace><mo>⟹</mo><mspace width="1em"></mspace><mi>J</mi><mo>=</mo><mfrac><mrow><mi>D</mi><mspace width="0.17em"></mspace><msub><mi>q</mi><mn>0</mn></msub></mrow><mrow><msub><mi>Z</mi><mrow><mi mathvariant="normal">tot</mi></mrow></msub><mspace width="0.17em"></mspace><mi>R</mi></mrow></mfrac><mo>.</mo></math>
+      This is what sets <var>J</var>. Evaluating <var>J</var> = −<var>D</var>&thinsp;<var>P</var>&thinsp;<var>q</var>′ at the wall would not, since <var>q</var>′ there is itself proportional to <var>J</var>.</li>
+    <li><b>Population.</b> In the well <var>p</var> = <var>P</var>&thinsp;<var>q</var><sub>0</sub>, so
+      <math display="block"><mi>N</mi><mo>≈</mo><msub><mi>q</mi><mn>0</mn></msub><msub><mo largeop="true" movablelimits="false">∫</mo><mrow><mi mathvariant="normal">well</mi></mrow></msub><mi>P</mi><mspace width="0.28em"></mspace><mi mathvariant="normal">d</mi><mi>y</mi><mo>=</mo><mfrac><mrow><msub><mi>q</mi><mn>0</mn></msub><mspace width="0.17em"></mspace><msub><mi>Z</mi><mrow><mi mathvariant="normal">well</mi></mrow></msub></mrow><mrow><msub><mi>Z</mi><mrow><mi mathvariant="normal">tot</mi></mrow></msub></mrow></mfrac><mo>,</mo><mspace width="1em"></mspace><msub><mi>Z</mi><mrow><mi mathvariant="normal">well</mi></mrow></msub><mo>≡</mo><msub><mo largeop="true" movablelimits="false">∫</mo><mrow><mi mathvariant="normal">well</mi></mrow></msub><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>y</mi><mo>.</mo></math></li>
+    <li><b>Ratio.</b>
+      <math display="block"><mfrac><mrow><mn>1</mn></mrow><mrow><mi>τ</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>J</mi></mrow><mrow><mi>N</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>D</mi><mspace width="0.17em"></mspace><msub><mi>q</mi><mn>0</mn></msub><mo lspace="0" rspace="0">/</mo><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>Z</mi><mrow><mi mathvariant="normal">tot</mi></mrow></msub><mi>R</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow><mrow><msub><mi>q</mi><mn>0</mn></msub><mspace width="0.17em"></mspace><msub><mi>Z</mi><mrow><mi mathvariant="normal">well</mi></mrow></msub><mo lspace="0" rspace="0">/</mo><msub><mi>Z</mi><mrow><mi mathvariant="normal">tot</mi></mrow></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>D</mi></mrow><mrow><msub><mi>Z</mi><mrow><mi mathvariant="normal">well</mi></mrow></msub><mspace width="0.17em"></mspace><mi>R</mi></mrow></mfrac><mo>.</mo></math>
+      Both <var>q</var><sub>0</sub> and <var>Z</var><sub>tot</sub> cancel, so
+      <math display="block"><mi>τ</mi><mo>=</mo><msub><mi>Z</mi><mrow><mi mathvariant="normal">well</mi></mrow></msub><mo>·</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>D</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>y</mi><mrow><mi mathvariant="normal">w</mi></mrow></msub></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi><mo>.</mo></math>
+      Both factors are lengths, so <var>Z</var><sub>well</sub><var>R</var>/<var>D</var> is a time. Checked against the exact nested integral (<var>Z</var><sub>well</sub> = weight left of the barrier top, <var>R</var> from the well bottom), this agrees to better than 0.01% for <var>E</var><sub>b</sub> = 3 to 8. The Gaussian (Kramers) form of the same two integrals is about 5–15% low.</li>
+  </ol>
+</details>
+
+<details class="card model-note">
+  <summary>Reading the flux picture: the “tilt,” the barrier, and the rate</summary>
+  <p><b>Detailed balance, not mirror symmetry.</b> At equilibrium the forward and reverse one-way fluxes through each point are equal. This holds for any potential, including a tilted one, so it is not about <var>P</var> being symmetric about the barrier.</p>
+  <p><b>Where the tilt lives.</b> Switching on the wall suppresses the return flux, and the imbalance appears as a slope in <var>q</var> across the barrier region (the <var>q</var> plot). In <var>p</var> itself, the left well keeps its Boltzmann shape (scaled by the well value of <var>q</var>), and the visible effect is depletion beyond the barrier top, in the density plot.</p>
+  <p><b>The net flux profile.</b> Once settled, <var>J</var>(<var>y</var>) = <var>k</var>&thinsp;<var>N</var><sub>behind</sub>(<var>y</var>), where <var>N</var><sub>behind</sub>(<var>y</var>) is the population to the left of <var>y</var>. It rises through the well as the population supplies it, then stays flat across the barrier and out to the wall (the flux plot). That flat value is the flux over the barrier, and <var>k</var> = <var>J</var><sub>barrier</sub>/<var>N</var><sub>well</sub>.</p>
+  <p><b>Why the barrier is special.</b> The net flux is the same anywhere on the plateau, so the barrier top is not a place with larger flux. It is where the equilibrium one-way traffic <var>Φ</var> is smallest, so the flux <var>J</var> = <var>Φ</var>&thinsp;<var>Δ</var><var>q</var> requires the largest fractional imbalance. That is the place where <var>q</var> drops, where the return flux is lost, and where most of the resistance (and therefore <var>τ</var>) is set.</p>
+  <p><b>When it fails.</b> The plateau and the single rate need timescale separation, so with <var>E</var><sub>b</sub> of order 1 or less the settling is not clean. Raise <var>E</var><sub>b</sub> to see the plateau sharpen. A wall high up the right-hand slope can make the right well a trap of its own, and a negative tilt makes this worse. Then <var>N</var>(<var>t</var>) and <var>k</var>(<var>t</var>) mix two slow processes, although <var>S</var>(<var>y</var>, <var>t</var>) and <var>τ</var>(<var>y</var>) for a start in the left well remain exact.</p>
+</details>
+
+<details class="card model-note">
+  <summary>Names for these methods, and further reading</summary>
+  <p><b>Names.</b> The "q to a rate" derivation is the <em>flux-over-population method</em>, resting on a <em>quasi-stationary</em> (quasi-steady-state) approximation. Kramers used the same ingredients in 1940. The "q to the nested integral" derivation is the <em>mean first-passage time</em> route, via the backward (Pontryagin) equation. In Kramers' stationary version a source continually refills the well, so J is constant everywhere. In the version on this page there is no source and J ramps up through the well, but the plateau value, and therefore the rate, is the same.</p>
+  <p><b>Checked against the publisher or database record:</b></p>
+  <ul class="refs">
+    <li>H. A. Kramers, "Brownian motion in a field of force and the diffusion model of chemical reactions," <em>Physica</em> 7, 284–304 (1940).</li>
+    <li>P. Hänggi, P. Talkner, M. Borkovec, "Reaction-rate theory: fifty years after Kramers," <em>Rev. Mod. Phys.</em> 62, 251–341 (1990). It covers the flux-over-population method, the reactive-flux method and the mean first-passage-time approach, and Appendix B is titled "A Formal Relation between the MFPT and the Flux-Over-Population Method."</li>
+    <li>A. Szabo, K. Schulten, Z. Schulten, "First passage time approach to diffusion controlled reactions," <em>J. Chem. Phys.</em> 72, 4350–4357 (1980). It derives an inhomogeneous ODE that gives τ by quadrature.</li>
+    <li>G. H. Weiss, "First passage time problems in chemical physics," <em>Adv. Chem. Phys.</em> 13, 1. Some papers cite the year as 1966 and some databases list 1967, so check before citing.</li>
+    <li>S. Redner, <em>A Guide to First-Passage Processes</em> (Cambridge University Press, 2001).</li>
+    <li>N. G. van Kampen, <em>Stochastic Processes in Physics and Chemistry</em> (Elsevier, 1992).</li>
+  </ul>
+  <p><b>From memory, not verified:</b> C. W. Gardiner, <em>Handbook of Stochastic Methods</em>, which has a one-dimensional exit-time section with the same nested integral (check the chapter). The Pontryagin–Andronov–Vitt (1933) equation for the mean exit time. Transition-path theory (E and Vanden-Eijnden), where the analogue of q for a problem with a source and a sink is the committor (verify the citation before relying on it).</p>
+  <p><b>A note on wording.</b> The resistor–capacitor picture used on this page is a teaching device. The mathematics is the standard stationary-flux calculation, but no source I checked uses that exact framing.</p>
+</details>
+
+<details class="card model-note">
+  <summary>About the model</summary>
+  <p>The same system as the demo <a href="../kramers-mfpt/index.html">Why does escape take so long?</a>: overdamped diffusion in <var>U</var>(<var>x</var>) = <var>E</var><sub>b</sub>(<var>x</var><sup>2</sup> − 1)<sup>2</sup> + <var>a</var>&thinsp;<var>x</var> with <var>β</var> = <var>D</var> = 1, a reflecting wall at <var>x</var> = −2 and an absorbing wall at <var>x</var><sub>abs</sub>. The walkers start in equilibrium, so <var>q</var> = 1.</p>
+  <p>The equation for <var>q</var> is solved on a resistor–capacitor ladder of 400 cells. The capacity of a cell is the integral of <var>e</var><sup>−<var>β</var><var>U</var></sup> over it, and the resistance between neighbouring cell centres is the integral of <var>e</var><sup><var>β</var><var>U</var></sup>/<var>D</var> between them, each evaluated directly. Time is advanced with a variable-step second-order scheme (BDF2) on 320 logarithmically spaced snapshots from about 10<sup>−5</sup> to 6<var>τ</var>, which resolves the fast boundary layer and the slow decay together. The current into the wall equals −d<var>N</var>/d<var>t</var> exactly in this discretization.</p>
+  <p>The check plot reports the largest difference between the time integral of <var>q</var> and the nested integral for the current settings, typically 0.1 to 0.3% for barriers of a few <var>k</var><sub>B</sub><var>T</var>. The settled rate times <var>τ</var> is about 1.01 at <var>E</var><sub>b</sub> = 4 and closer to 1 for higher barriers; at low barriers there is no separation of timescales and no single rate. The wall is limited to −0.8 ≤ <var>x</var><sub>abs</sub> ≤ 1.4, since a wall far up the right slope needs a climb whose mean time spans too many decades for a fixed grid in time.</p>
+  <p>Deep links: <code>?Eb=4&amp;a=0&amp;xabs=1&amp;y=-1&amp;ell=0.1</code> (ranges: <code>Eb</code> 0 to 8, <code>a</code> −1.5 to 1.5, <code>xabs</code> −0.8 to 1.4, <code>y</code> −2 to 1.9, <code>ell</code> 0.02 to 0.6). The time starts at 0 and plays once, or starts settled if your system asks for reduced motion.</p>
+</details>
+
+</main>
+
+<footer class="foot">Built as a teaching aid for statistical and physical chemistry.</footer>
+
+<script src="../../shared/kramers.js?v=1"></script>
+<script src="../../shared/kramers-ui.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why does escape take so long? Kramers' two integrals</title>
+<meta name="description" content="Brownian walkers escape from a double well. See what each part of Kramers' formula for the mean first-passage time contributes: the weight behind a point, the resistance of the point itself, and their product.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../shared/base.css">
+<link rel="stylesheet" href="../../shared/demo.css?v=5">
+<link rel="stylesheet" href="../../shared/kramers.css?v=1">
+</head>
+<body class="demo-body">
+
+<header class="page-head">
+  <a class="back" href="../../index.html">&larr; All demos</a>
+  <p class="eyebrow">Physical chemistry · interactive</p>
+  <h1>Why does <em>escape</em> take so long?</h1>
+  <p class="lede">A particle diffuses in a double well. It starts in the left well and is absorbed when it reaches a wall on the right. The average time this takes, the <strong>mean first-passage time</strong> <var>τ</var>, is a pair of nested integrals. Each part of the formula has a physical meaning, and here you can change the landscape and watch what each part does to <var>τ</var>.</p>
+</header>
+
+<main>
+
+<section class="card formula" aria-label="Mean first-passage time formula">
+  <math display="block"><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>D</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mn>0</mn></msub></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><mrow class="k-outer"><mrow><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup></mrow></mrow><mrow><mo lspace="0" rspace="0">(</mo><mrow class="k-inner"><mrow><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><mi>y</mi></mrow></msubsup><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi></mrow></mrow><mo lspace="0" rspace="0">)</mo></mrow><mi mathvariant="normal">d</mi><mi>y</mi></math>
+  <p class="caption">Start at <var>x</var><sub>0</sub>, wall at <var>x</var><sub>abs</sub>. The <span class="k-inner">inner integral</span> adds up the Boltzmann weight behind <var>y</var>. The <span class="k-outer">outer weight</span> is the resistance of the slice at <var>y</var>. The left edge <var>x</var><sub><var>L</var></sub> stands in for −∞.</p>
+</section>
+
+<section class="card" aria-labelledby="sim-title">
+  <h2 id="sim-title" class="sr-only">Simulation</h2>
+
+  <div class="toolbar">
+    <div class="group">
+      <button class="btn" id="pause" type="button">Pause</button>
+      <button class="btn" id="reset" type="button">Restart walkers</button>
+    </div>
+    <span class="group-label">Overdamped Brownian motion · absorbing wall</span>
+  </div>
+
+  <div class="stage">
+    <figure class="panel panel-box">
+      <p class="plot-title">The landscape and the walkers</p>
+      <canvas id="land" class="k-plot k-tall" aria-label="Plot of the double-well energy U against position x with sixty Brownian walkers moving on it. A dashed line marks the start, a solid line with a tinted region marks the absorbing wall, and a heavy red line marks the position y. Drag across the plot to move y."></canvas>
+      <figcaption>
+        <span class="legend"><i class="swatch dot walker"></i> walkers</span>
+        <span class="legend"><i class="swatch dash"></i> start <var>x</var><sub>0</sub></span>
+        <span class="legend"><i class="swatch wall"></i> absorbing wall</span>
+        <span class="legend"><i class="swatch line"></i> position <var>y</var></span>
+        <span class="hint">Drag across any plot to move <var>y</var></span>
+      </figcaption>
+    </figure>
+
+    <figure class="panel panel-plot">
+      <div class="tabs" role="tablist" aria-label="The three parts of the formula">
+        <button role="tab" id="tab-inner" aria-selected="true"  data-mode="inner" title="Boltzmann weight behind y" type="button"><b>1</b> Inner integral</button>
+        <button role="tab" id="tab-outer" aria-selected="false" data-mode="outer" title="Resistance of the slice at y" type="button"><b>2</b> Outer weight</button>
+        <button role="tab" id="tab-prod"  aria-selected="false" data-mode="prod"  title="Their product, whose area is the mean time" type="button"><b>3</b> Product</button>
+        <button role="tab" id="tab-all"   aria-selected="false" data-mode="all"   title="All three at once" type="button">All three</button>
+      </div>
+      <div id="stack" class="plot-stack">
+        <canvas id="c-inner" class="k-plot k-tall" aria-label="The Boltzmann weight against position, shaded from the left edge up to y, with the running total Z of that weight as a dashed line."></canvas>
+        <canvas id="c-outer" class="k-plot k-tall" aria-label="The resistance of a slice, exp(beta U) over D, against position on a logarithmic axis, bold between the start and the wall."></canvas>
+        <canvas id="c-prod"  class="k-plot k-tall" aria-label="The product of the resistance and the weight behind it against position. The area between the start and the wall is the mean first-passage time."></canvas>
+      </div>
+      <div id="readout" class="readout" aria-live="off"></div>
+      <p id="caption" class="caption"></p>
+    </figure>
+  </div>
+
+  <div class="stage">
+    <figure class="panel">
+      <p class="plot-title">How <var>τ</var> grows with barrier height</p>
+      <canvas id="scan" class="k-plot k-static" aria-label="Mean first-passage time against barrier height on a logarithmic axis, from the exact integrals and from the Kramers estimate."></canvas>
+      <p class="caption">All other settings as at left. A straight line here is Arrhenius behaviour, <var>τ</var> ∝ <var>e</var><sup>β Δ<var>U</var></sup>.</p>
+    </figure>
+    <figure class="panel">
+      <p class="plot-title">Check against the walkers</p>
+      <canvas id="hist" class="k-plot k-static" aria-label="Histogram of first-passage times of the simulated walkers with an exponential curve whose mean is the formula's value."></canvas>
+      <div id="hist-readout" class="readout" aria-live="off"></div>
+    </figure>
+  </div>
+
+  <div class="controls">
+    <label class="slider">
+      <span class="slider-top"><span>Barrier height <var>E</var><sub>b</sub></span><output id="Eb-out"></output></span>
+      <input id="Eb" type="range" min="0" max="8" step="0.1">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Tilt <var>a</var> (positive: left well deeper)</span><output id="a-out"></output></span>
+      <input id="a" type="range" min="-1.5" max="1.5" step="0.05">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Inverse temperature <var>β</var></span><output id="beta-out"></output></span>
+      <input id="beta" type="range" min="0.5" max="3" step="0.1">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Diffusion coefficient <var>D</var></span><output id="D-out"></output></span>
+      <input id="D" type="range" min="0.2" max="5" step="0.1">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Start <var>x</var><sub>0</sub></span><output id="x0-out"></output></span>
+      <input id="x0" type="range" min="-1.8" max="1.8" step="0.01">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Absorbing wall <var>x</var><sub>abs</sub></span><output id="xabs-out"></output></span>
+      <input id="xabs" type="range" min="-1.4" max="2" step="0.01">
+    </label>
+    <label class="slider">
+      <span class="slider-top"><span>Position <var>y</var> (also set by dragging)</span><output id="y-out"></output></span>
+      <input id="y" type="range" min="-2" max="2" step="0.01">
+    </label>
+  </div>
+
+  <dl class="stats" aria-label="Live statistics">
+    <div><dt>Mean time <var>τ</var> (integrals)</dt><dd id="st-tau">–</dd></div>
+    <div><dt>Kramers estimate</dt><dd id="st-kr">–</dd></div>
+    <div><dt>Exact / Kramers</dt><dd id="st-ratio">–</dd></div>
+    <div><dt>Walkers' mean time</dt><dd id="st-sim">–</dd></div>
+    <div><dt>Barrier <var>β</var>Δ<var>U</var></dt><dd id="st-dU">–</dd></div>
+  </dl>
+</section>
+
+<section class="lesson">
+  <div class="col">
+    <h2>The idea in three steps</h2>
+    <ol class="steps">
+      <li><strong>Inner integral.</strong> <math><mi>Z</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><mi>y</mi></mrow></msubsup><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi></math> adds up the Boltzmann weight of everything behind <var>y</var>. It is a <em>length</em>: the effective width of the region behind <var>y</var> where the particle is likely to be found.</li>
+      <li><strong>Outer weight.</strong> <var>e</var><sup><var>β</var><var>U</var>(<var>y</var>)</sup>/<var>D</var>, multiplied by a slice d<var>y</var>, is a <em>resistance</em> to probability flow, in units of time per length. The flow through a slice is proportional to the local equilibrium probability <var>e</var><sup>−<var>β</var><var>U</var>(<var>y</var>)</sup>, so the resistance is its reciprocal. Slices at high energy are narrow doorways.</li>
+      <li><strong>Multiply, then add.</strong> Resistance times probability has units of time. The product <var>e</var><sup><var>β</var><var>U</var>(<var>y</var>)</sup><var>Z</var>(<var>y</var>)/<var>D</var> equals −d<var>τ</var>/d<var>y</var>: how much longer a particle starting just behind <var>y</var> waits than one starting just in front. The outer integral adds these delays from <var>x</var><sub>0</sub> to the wall.</li>
+    </ol>
+    <p class="note">For a high barrier (<var>β</var><var>Δ</var><var>U</var> ≫ 1) each integral is dominated by one peak. Replacing each peak by a Gaussian (steepest descents) gives Kramers' result, shown beside the exact value above:</p>
+    <math display="block"><mi>τ</mi><mo>≈</mo><mfrac><mrow><mn>2</mn><mi>π</mi><mspace width="0.17em"></mspace><msup><mi>e</mi><mrow><mi>β</mi><mi>Δ</mi><mi>U</mi></mrow></msup></mrow><mrow><mi>D</mi><mspace width="0.17em"></mspace><mi>β</mi><msqrt><mrow><msubsup><mi>U</mi><mrow><mi mathvariant="normal">min</mi></mrow><mrow><mo>′</mo><mo>′</mo></mrow></msubsup><mspace width="0.17em"></mspace><mrow><mo lspace="0" rspace="0">|</mo><msubsup><mi>U</mi><mrow><mi mathvariant="normal">b</mi></mrow><mrow><mo>′</mo><mo>′</mo></mrow></msubsup><mo lspace="0" rspace="0">|</mo></mrow></mrow></msqrt></mrow></mfrac></math>
+    <p class="note"><var>Δ</var><var>U</var> is the climb from the bottom of the starting well to the barrier top, and <var>U</var><sub>min</sub><sup>′′</sup> &gt; 0, <var>U</var><sub>b</sub><sup>′′</sup> &lt; 0 are the curvatures there. The wall must lie beyond the top.</p>
+  </div>
+
+  <div class="col">
+    <h2>Try this</h2>
+    <ol class="try">
+      <li>Raise the barrier height <var>E</var><sub>b</sub> from 2 to 5. By what factor does <var>τ</var> change? What shape is the curve in the <var>τ</var>-against-barrier plot, and what does that say about the form of <var>τ</var>(<var>E</var><sub>b</sub>)?</li>
+      <li>Open tab <b>3 Product</b> for a high barrier. Where is almost all of the area? Why is the integrand so small inside the wells?</li>
+      <li>Drag the start <var>x</var><sub>0</sub> around inside the left well. Does <var>τ</var> change much? Now drag it across the barrier top. What happens, and why?</li>
+      <li>Slide the wall to the right, starting just before the barrier top. Where does <var>τ</var> stop growing? What does that say about the part of the landscape beyond the top? Put the wall exactly at the top and compare <var>τ</var> with the Kramers estimate.</li>
+      <li>Tilt the potential so the starting well is deeper (<var>a</var> &gt; 0), then the other way. Which integral changes, and which factor in the formula is responsible?</li>
+      <li>Set <var>E</var><sub>b</sub> = 0 and <var>a</var> = 0. What does <var>Z</var>(<var>y</var>) become? Compare <var>τ</var> with the diffusion time <math><mrow><mo lspace="0" rspace="0">[</mo><msup><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub><mo>+</mo><mn>2</mn><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mn>2</mn><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mn>2</mn></msup><mo lspace="0" rspace="0">]</mo></mrow><mo lspace="0" rspace="0">/</mo><mn>2</mn><mi>D</mi></math>.</li>
+      <li>Double <var>D</var>. Double <var>β</var> at fixed <var>E</var><sub>b</sub>. Which of these is equivalent to changing the barrier height, and which only rescales time?</li>
+    </ol>
+  </div>
+</section>
+
+<details class="card model-note">
+  <summary>Units, and why <var>e</var><sup>β<var>U</var></sup> becomes a time</summary>
+  <p><b>Units.</b> The exponentials <var>e</var><sup>±<var>β</var><var>U</var></sup> are dimensionless, so d<var>y</var> and d<var>z</var> are literal lengths along <var>x</var>. Both <var>Z</var>(<var>y</var>) and ∫<var>e</var><sup><var>β</var><var>U</var></sup>&thinsp;d<var>y</var> are therefore lengths, and the prefactor 1/<var>D</var> has units of time/length², so <var>τ</var> is a time. For <var>U</var> = 0 with a reflecting wall at <var>x</var> = −2, <var>Z</var>(<var>y</var>) = <var>y</var> + 2 is just the distance from the wall and <math><mi>τ</mi><mo>=</mo><mrow><mo lspace="0" rspace="0">[</mo><msup><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub><mo>+</mo><mn>2</mn><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>−</mo><msup><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mn>2</mn><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mn>2</mn></msup><mo lspace="0" rspace="0">]</mo></mrow><mo lspace="0" rspace="0">/</mo><mn>2</mn><mi>D</mi></math>, the familiar diffusion time. The potential changes the two lengths: it shrinks the weight of high-energy stretches in <var>Z</var> and stretches them in the outer integral.</p>
+  <p><b>Resistance.</b> Let <var>p</var>(<var>y</var>) be the density of particles not yet absorbed in the slowly decaying settled state, and <var>q</var>(<var>y</var>) ≡ <var>p</var>(<var>y</var>)&thinsp;<var>e</var><sup><var>β</var><var>U</var>(<var>y</var>)</sup>, the density divided by the Boltzmann factor. The diffusion current is <var>J</var> = −<var>D</var>&thinsp;(<var>p</var>′ + <var>β</var><var>U</var>′<var>p</var>), and substituting <var>p</var> = <var>q</var>&thinsp;<var>e</var><sup>−<var>β</var><var>U</var></sup> gives</p>
+  <math display="block"><mi>J</mi><mo>=</mo><mo form="prefix">−</mo><mi>D</mi><mspace width="0.17em"></mspace><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mfrac><mrow><mi mathvariant="normal">d</mi><mi>q</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>y</mi></mrow></mfrac><mspace width="1em"></mspace><mo>⟹</mo><mspace width="1em"></mspace><mo form="prefix">−</mo><mi mathvariant="normal">d</mi><mi>q</mi><mo>=</mo><mi>J</mi><mspace width="0.17em"></mspace><mfrac><mrow><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup></mrow><mrow><mi>D</mi></mrow></mfrac><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>y</mi><mo>.</mo></math>
+  <p>This is Ohm's law: <var>q</var> is the voltage, <var>J</var> the current, and <var>e</var><sup><var>β</var><var>U</var></sup>d<var>y</var>/<var>D</var> the resistance of a slice. It is large at high <var>U</var> because few particles are found there at equilibrium, so a given current needs a steep <var>q</var>.</p>
+  <p><b>Time.</b> Inside the well <var>p</var> ∝ <var>e</var><sup>−<var>β</var><var>U</var></sup>, so <var>q</var> is nearly constant, <var>q</var><sub>0</sub>; it falls to 0 at the wall, almost all of it across the barrier. So <var>q</var><sub>0</sub> = <var>J</var>&thinsp;<var>R</var>, with <var>R</var> = ∫(<var>e</var><sup><var>β</var><var>U</var></sup>/<var>D</var>)&thinsp;d<var>y</var> from the well to the wall. The population in the well is <var>N</var> = ∫<var>p</var>&thinsp;d<var>z</var> = <var>q</var><sub>0</sub><var>Z</var>, where <var>Z</var> is the weight of the well, and the mean time is population divided by current:</p>
+  <math display="block"><mi>τ</mi><mo>=</mo><mfrac><mrow><mi>N</mi></mrow><mrow><mi>J</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><msub><mi>q</mi><mn>0</mn></msub><mspace width="0.17em"></mspace><mi>Z</mi></mrow><mrow><mi>J</mi></mrow></mfrac><mo>=</mo><mi>Z</mi><mspace width="0.17em"></mspace><mi>R</mi><mo>.</mo></math>
+  <p>This is a capacity times a resistance, an RC time. The exponential enters because the current through the bottleneck is proportional to its equilibrium weight <var>e</var><sup>−<var>β</var><var>U</var><sub>b</sub></sup>, and a time is a population divided by a current. The exact nested integral is the same argument with the capacity <var>Z</var> replaced by the running integral <var>Z</var>(<var>y</var>), which levels off at the well's value once <var>y</var> is past the well. The demo <a href="../kramers-rate/index.html">From equilibrium to a rate</a> follows the argument through time and normalizes <var>q</var> = <var>p</var>/<var>P</var>, which differs from the <var>q</var> here only by a constant.</p>
+</details>
+
+<details class="card model-note">
+  <summary>Gaussian integrals behind the Kramers estimate</summary>
+  <p>The inner integral is dominated by the bottom of the starting well, where <var>U</var> ≈ <var>U</var><sub>min</sub> + ½<var>U</var><sub>min</sub><sup>′′</sup>(<var>z</var> − <var>z</var><sub>min</sub>)<sup>2</sup>:</p>
+  <math display="block"><mi>Z</mi><mo>≈</mo><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><msub><mi>U</mi><mrow><mi mathvariant="normal">min</mi></mrow></msub></mrow></msup><msqrt><mrow><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mrow><mi>β</mi><msubsup><mi>U</mi><mrow><mi mathvariant="normal">min</mi></mrow><mrow><mo>′</mo><mo>′</mo></mrow></msubsup></mrow></mfrac></mrow></msqrt><mo>.</mo></math>
+  <p>The outer integrand <var>e</var><sup><var>β</var><var>U</var>(<var>y</var>)</sup> is dominated by the barrier top, where <math><mi>U</mi><mo>≈</mo><msub><mi>U</mi><mrow><mi mathvariant="normal">b</mi></mrow></msub><mo>−</mo><mo>½</mo><mrow><mo lspace="0" rspace="0">|</mo><msubsup><mi>U</mi><mrow><mi mathvariant="normal">b</mi></mrow><mrow><mo>′</mo><mo>′</mo></mrow></msubsup><mo lspace="0" rspace="0">|</mo></mrow><msup><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>y</mi><mrow><mi mathvariant="normal">b</mi></mrow></msub><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mn>2</mn></msup></math>. If the wall is well past the top, the full Gaussian counts:</p>
+  <math display="block"><mo largeop="true" movablelimits="false">∫</mo><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>y</mi><mo>≈</mo><msup><mi>e</mi><mrow><mi>β</mi><msub><mi>U</mi><mrow><mi mathvariant="normal">b</mi></mrow></msub></mrow></msup><msqrt><mrow><mfrac><mrow><mn>2</mn><mi>π</mi></mrow><mrow><mi>β</mi><mrow><mo lspace="0" rspace="0">|</mo><msubsup><mi>U</mi><mrow><mi mathvariant="normal">b</mi></mrow><mrow><mo>′</mo><mo>′</mo></mrow></msubsup><mo lspace="0" rspace="0">|</mo></mrow></mrow></mfrac></mrow></msqrt><mo>.</mo></math>
+  <p>Multiplying the two and dividing by <var>D</var> gives <math><mi>τ</mi><mo>≈</mo><mn>2</mn><mi>π</mi><mspace width="0.17em"></mspace><msup><mi>e</mi><mrow><mi>β</mi><mi>Δ</mi><mi>U</mi></mrow></msup><mo lspace="0" rspace="0">/</mo><mrow><mo lspace="0" rspace="0">(</mo><mi>D</mi><mi>β</mi><msqrt><mrow><msubsup><mi>U</mi><mrow><mi mathvariant="normal">min</mi></mrow><mrow><mo>′</mo><mo>′</mo></mrow></msubsup><mo>|</mo><msubsup><mi>U</mi><mrow><mi mathvariant="normal">b</mi></mrow><mrow><mo>′</mo><mo>′</mo></mrow></msubsup><mo>|</mo></mrow></msqrt><mo lspace="0" rspace="0">)</mo></mrow></math>. The exponential is the Boltzmann cost of the climb. The curvature of the well sets how much weight must queue up, and the curvature of the barrier top sets how wide the doorway is. If the wall sits exactly at the barrier top only half of the outer Gaussian is included, and <var>τ</var> drops to about half the Kramers value. The estimate assumes <var>β</var><var>Δ</var><var>U</var> ≫ 1, so it is expected to be off at low barriers.</p>
+</details>
+
+<details class="card model-note">
+  <summary>About the model</summary>
+  <p>Overdamped Brownian dynamics, <math><mi mathvariant="normal">d</mi><mi>x</mi><mo>=</mo><mo form="prefix">−</mo><mi>β</mi><mi>D</mi><mspace width="0.17em"></mspace><msup><mi>U</mi><mrow><mo>′</mo></mrow></msup><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>x</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi><mo>+</mo><msqrt><mrow><mn>2</mn><mi>D</mi><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi></mrow></msqrt><mspace width="0.17em"></mspace><mi>ξ</mi></math>, in the potential <var>U</var>(<var>x</var>) = <var>E</var><sub>b</sub>(<var>x</var><sup>2</sup> − 1)<sup>2</sup> + <var>a</var>&thinsp;<var>x</var> with a reflecting wall at <var>x</var> = −2 (the stand-in for −∞: <var>U</var> is at least 9<var>E</var><sub>b</sub> − 2<var>a</var> there) and an absorbing wall at <var>x</var><sub>abs</sub>. Sixty walkers start at <var>x</var><sub>0</sub> and are sent back to it whenever one is absorbed. The walkers use Euler steps small enough to resolve the stiffest curvature they can reach, which leaves a small bias (of order the square root of the step) in the mean time.</p>
+  <p>The curves come from the integrals themselves, evaluated by the trapezoid rule on 4001 points, with the potential measured from its minimum so the exponentials never overflow. Escape from a high barrier is a rare, memoryless event, so the histogram of first-passage times is close to an exponential whose mean is <var>τ</var>; for low barriers it is not. Only <var>β</var><var>U</var> matters, so <var>β</var> and <var>D</var> are included to show that <var>D</var> just rescales time and <var>β</var> is equivalent to rescaling the energy.</p>
+  <p>Deep links: <code>?Eb=4&amp;a=0&amp;beta=1&amp;D=1&amp;x0=-1&amp;xabs=1&amp;y=0</code> (ranges: <code>Eb</code> 0 to 8, <code>a</code> −1.5 to 1.5, <code>beta</code> 0.5 to 3, <code>D</code> 0.2 to 5, <code>x0</code> −1.8 to 1.8, <code>xabs</code> −1.4 to 2, <code>y</code> −2 to 2).</p>
+</details>
+
+</main>
+
+<footer class="foot">Built as a teaching aid for statistical and physical chemistry.</footer>
+
+<script src="../../shared/kramers.js?v=1"></script>
+<script src="../../shared/kramers-ui.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
