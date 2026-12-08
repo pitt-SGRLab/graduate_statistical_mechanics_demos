@@ -1,0 +1,53 @@
+/* Extra styles for the two Kramers escape demos (demos/kramers-mfpt, demos/kramers-rate).
+   Load after base.css and demo.css. */
+
+:root {
+  --k-q: #2a9d8f;        /* survival probability / q */
+  --k-prod: #6c5b9e;     /* integrand, mean time, rate */
+  --k-wall: rgba(220, 38, 38, 0.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --k-q: #4cc9b8; --k-prod: #a99bdb; --k-wall: rgba(248, 113, 113, 0.10); }
+}
+
+/* canvases: the page sets the height, the script draws at that size */
+canvas.k-plot { height: 250px; cursor: crosshair; touch-action: pan-y; }
+canvas.k-static { cursor: default; }
+canvas.k-tall { height: 300px; }
+canvas.k-mini { height: 125px; }
+canvas.k-mini.last { height: 150px; }
+canvas[hidden] { display: none; }
+.plot-stack canvas + canvas { margin-top: 8px; }
+.plot-stack.all canvas.k-plot { height: 150px; }
+.panel.wide { grid-column: 1 / -1; }
+.stage + .stage { margin-top: 16px; }
+.panel .plot-title + canvas { margin-top: 0; }
+.panel .check { margin: 4px 0 6px; }
+.panel .readout { min-height: 3.4em; }
+
+/* legend swatches that the other demos do not have */
+.swatch.dash { display: inline-block; width: 20px; height: 0; border-top: 2px dashed var(--muted); }
+.swatch.wall { display: inline-block; width: 3px; height: 14px; background: var(--ink); }
+.swatch.dot.walker { background: var(--accent); }
+
+/* mean-time formula strip and its colour code */
+.k-inner { color: var(--accent); }
+.k-outer { color: var(--ideal); }
+.k-prod { color: var(--k-prod); }
+.formula { text-align: center; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; }
+.formula math { font-size: clamp(0.8rem, 3.4vw, 1.3rem); }
+
+/* a toolbar that stays in view while you scroll through the plots */
+.toolbar.sticky { position: sticky; top: 0; z-index: 5; background: var(--card); padding: 8px 0; margin-top: -8px; border-bottom: 1px solid var(--line); }
+.toolbar.sticky .time-slider { flex: 1 1 280px; min-width: 200px; }
+
+/* mathematics: <var> + <sub>/<sup> for symbols (as elsewhere); MathML where limits or fractions are needed */
+math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Noto Sans Math", "DejaVu Math TeX Gyre", math; font-size: 1.08em; }
+math[display="block"] { margin: .7em 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.model-note math, .model-note var { color: var(--ink); }
+.model-note ol, .model-note ul { max-width: 80ch; padding-left: 1.3em; }
+.model-note li { font-size: .92rem; color: var(--muted); margin-bottom: 10px; }
+.model-note li b, .model-note p b { color: var(--ink); }
+.model-note ul.refs { padding-left: 1.1em; }
+.model-note ul.refs li { margin-bottom: 6px; }
+.lesson math[display="block"] { margin: .5em 0; }
