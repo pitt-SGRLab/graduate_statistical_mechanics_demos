@@ -8,7 +8,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../shared/base.css">
 <link rel="stylesheet" href="../../shared/demo.css?v=5">
-<link rel="stylesheet" href="../../shared/kramers.css?v=1">
+<link rel="stylesheet" href="../../shared/kramers.css?v=2">
 </head>
 <body class="demo-body">
 
@@ -16,7 +16,7 @@
   <a class="back" href="../../index.html">&larr; All demos</a>
   <p class="eyebrow">Physical chemistry · interactive</p>
   <h1>From equilibrium to a <em>rate</em></h1>
-  <p class="lede">Walkers fill a double well in equilibrium. At <var>t</var> = 0 an absorbing wall switches on. The walkers next to it are lost first, then the loss spreads, and soon a single profile survives and decays at a steady rate. Follow the ratio <var>q</var> = <var>p</var>/<var>P</var> from 1 to that profile and see where the <strong>escape rate</strong> and the <strong>mean first-passage time</strong> come from.</p>
+  <p class="lede">Walkers fill a double well in equilibrium. At <var>t</var> = 0 an absorbing wall switches on. The walkers next to it are lost first, then the loss spreads, and soon a single profile survives and decays at a steady rate. Below, one idea at a time: the ratio <var>q</var> = <var>p</var>/<var>P</var>, the flux, the rate, and the <strong>mean first-passage time</strong>. Press <b>Replay</b> in the time bar, which stays in view as you scroll.</p>
 </header>
 
 <main>
@@ -26,84 +26,9 @@
   <p class="caption"><var>p</var> is the density of walkers not yet absorbed and <var>P</var> is the equilibrium density without the wall. By detailed balance <var>q</var>(<var>y</var>, <var>t</var>) is also the <strong>survival probability</strong> <var>S</var>(<var>y</var>, <var>t</var>) of a walker that starts at <var>y</var>. Units: <var>β</var> = <var>D</var> = 1, so energies are in <var>k</var><sub>B</sub><var>T</var> and time is in length<sup>2</sup>/<var>D</var>.</p>
 </section>
 
-<section class="card" aria-labelledby="sim-title">
-  <h2 id="sim-title" class="sr-only">Simulation</h2>
-
-  <div class="toolbar sticky">
-    <div class="group">
-      <button class="btn primary" id="play" type="button">Pause</button>
-      <button class="btn" id="replay" type="button">Replay</button>
-    </div>
-    <label class="slider time-slider">
-      <span class="slider-top"><span>Time <var>t</var> (logarithmic scale)</span><output id="t-out"></output></span>
-      <input id="tk" type="range" min="0" max="320" step="1" value="0">
-    </label>
-  </div>
-
-  <div class="stage">
-    <figure class="panel">
-      <p class="plot-title">Equilibrium <var>P</var>(<var>y</var>) and the density <var>p</var>(<var>y</var>,<var>t</var>)</p>
-      <canvas id="c-p" class="k-plot k-tall" aria-label="Plot against position of the equilibrium density P, dashed, and the density p of walkers not yet absorbed, filled, with the double-well energy in grey. At the start the two coincide; the wall then drains the region next to it. Drag to move the position y."></canvas>
-      <div id="ro-p" class="readout" aria-live="off"></div>
-      <p class="caption">The wall drains its neighbourhood first. The right well, part of the equilibrium ensemble, is lost on a short timescale. After that <var>p</var> in the left well keeps its equilibrium shape and only shrinks.</p>
-    </figure>
-    <figure class="panel">
-      <p class="plot-title">The ratio <var>q</var> = <var>p</var>/<var>P</var></p>
-      <label class="check"><input id="norm" type="checkbox"> rescale so <var>q</var> is 1 at the well bottom</label>
-      <canvas id="c-q" class="k-plot k-tall" aria-label="Plot of q against position at the chosen time, with fainter curves for earlier times and a dashed curve for the settled shape. q starts at 1 everywhere and ends flat in the left well and falling across the barrier. Drag to move the position y."></canvas>
-      <div id="ro-q" class="readout" aria-live="off"></div>
-      <p class="caption">Fainter curves are earlier times (<var>t</var>/2, <var>t</var>/4, <var>t</var>/8, <var>t</var>/16). Once the dashed settled shape, computed from the nested integral, and the solid curve coincide, the profile has settled.</p>
-    </figure>
-  </div>
-
-  <div class="stage">
-    <figure class="panel">
-      <p class="plot-title">Net flux <var>J</var>(<var>y</var>,<var>t</var>)</p>
-      <canvas id="c-j" class="k-plot" aria-label="Plot of the net flux of probability across each position. It rises through the left well, then is flat across the barrier out to the wall. A dashed curve shows the rate k times the population behind each position. Drag to move the position y."></canvas>
-      <div id="ro-j" class="readout" aria-live="off"></div>
-      <p class="caption"><var>J</var> = −<var>D</var>&thinsp;<var>P</var>&thinsp;∂<sub><var>y</var></sub><var>q</var>. Once settled, <var>J</var> rises through the well, where the population supplies it, and is flat across the barrier and out to the wall. The dashed curve is <var>k</var>(<var>t</var>) times the population behind <var>y</var>, where <var>k</var> = <var>J</var><sub>wall</sub>/<var>N</var>. The vertical axis rescales at every time.</p>
-      <label class="check"><input id="log3" type="checkbox"> log scale for the three plots below</label>
-      <canvas id="c-fa" class="k-plot k-mini" aria-label="The equilibrium density P against position."></canvas>
-      <canvas id="c-fb" class="k-plot k-mini" aria-label="Minus the slope of q against position."></canvas>
-      <canvas id="c-fc" class="k-plot k-mini last" aria-label="The product of the two, the net flux J against position."></canvas>
-      <div id="ro-f" class="readout" aria-live="off"></div>
-      <p class="caption"><b>Why the flux is flat on the plateau.</b> <var>J</var> is the product of two factors that vary in opposite directions. <var>P</var> is large in the wells and smallest at the barrier top. −∂<sub><var>y</var></sub><var>q</var> is small in the wells, where <var>q</var> is nearly flat, and largest at the barrier top. Where <var>P</var> is small, <var>q</var> must be steep to carry the same current. On the plateau −∂<sub><var>y</var></sub><var>q</var> ∝ <var>e</var><sup><var>β</var><var>U</var></sup>, the resistance profile. On the log scale the two curves are mirror images across the plateau, so their logs add to a constant.</p>
-    </figure>
-    <figure class="panel">
-      <p class="plot-title">One-way fluxes: why the return flux is diminished</p>
-      <canvas id="c-ow" class="k-plot k-tall" aria-label="Plot on a logarithmic axis of the rightward and leftward one-way fluxes through each position, and their difference, the net flux. In the well the one-way fluxes are large and nearly equal. Drag to move the position y."></canvas>
-      <div id="ro-ow" class="readout" aria-live="off"></div>
-      <p class="caption">At equilibrium the rightward and leftward one-way fluxes through any point are equal (detailed balance), so the net flux is zero. Count crossings of a window of length <var>ℓ</var> around <var>y</var>. The rightward count is proportional to <var>q</var> at the left edge of the window, the leftward count to <var>q</var> at the right edge, with the same equilibrium traffic <var>Φ</var>(<var>y</var>) = 1/(<var>Z</var><sub>tot</sub><var>R</var><sub><var>ℓ</var></sub>(<var>y</var>)), where <var>R</var><sub><var>ℓ</var></sub> is the resistance of the window. In the well the two are large and nearly equal and their tiny difference is the net flux. The ratio departs from 1 only where <var>q</var> drops. Both fall at the barrier, because <var>Φ</var> is smallest there. The one-way counts depend on <var>ℓ</var>; the net does not.</p>
-    </figure>
-  </div>
-
-  <div class="stage">
-    <figure class="panel">
-      <p class="plot-title">Settling into a rate</p>
-      <canvas id="c-rate" class="k-plot k-static" aria-label="Plot on logarithmic axes of the instantaneous escape rate against time. The rate starts large and settles onto a plateau at one over the mean first-passage time."></canvas>
-      <div id="ro-rate" class="readout" aria-live="off"></div>
-      <p class="caption">The rate <var>k</var>(<var>t</var>) = <var>J</var><sub>wall</sub>(<var>t</var>)/<var>N</var>(<var>t</var>), where <var>N</var>(<var>t</var>) is the fraction of the equilibrium ensemble not yet absorbed. It starts large (the wall drains whatever sits next to it), then settles to a plateau at 1/<var>τ</var>, evaluated at the well bottom. After the plateau escape has a single rate.</p>
-    </figure>
-    <figure class="panel">
-      <p class="plot-title">Survival probability and the mean time as an area</p>
-      <canvas id="c-s" class="k-plot k-static" aria-label="Plot of the survival probability against time for a walker starting at the chosen position, with the area under it shaded up to the current time, and the survival of the whole ensemble dashed."></canvas>
-      <div id="ro-s" class="readout" aria-live="off"></div>
-      <p class="caption">Solid: <var>S</var>(<var>y</var>, <var>t</var>) for a walker that starts at the chosen <var>y</var> (this is <var>q</var> at that <var>y</var>). Dashed: <var>N</var>(<var>t</var>), the survival of the whole equilibrium ensemble. The shaded area up to the current time is the running integral of <var>S</var>; its total is the mean first-passage time <var>τ</var>(<var>y</var>). The time axis is linear and adapts to <var>τ</var>(<var>y</var>).</p>
-    </figure>
-  </div>
-
-  <div class="stage">
-    <figure class="panel wide">
-      <p class="plot-title">Check: the area under <var>S</var> against the nested integral, for every start position</p>
-      <canvas id="c-check" class="k-plot" aria-label="Plot of the mean first-passage time against start position: a line from the nested integral and dots from integrating the numerical survival probability over time. They coincide."></canvas>
-      <div id="ro-check" class="readout" aria-live="off"></div>
-      <p class="caption">Dots: <math><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi>q</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi></math>, obtained by integrating the numerical solution over time. Line: the nested integral
-        <math display="block"><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>D</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><mi>y</mi></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>′</mo><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mrow><mo lspace="0" rspace="0">(</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><mi>y</mi><mo>′</mo></mrow></msubsup><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi><mo lspace="0" rspace="0">)</mo></mrow><mi mathvariant="normal">d</mi><mi>y</mi><mo>′</mo><mo>.</mo></math>
-        The two are computed independently.</p>
-    </figure>
-  </div>
-
-  <div class="controls">
+<section class="card" aria-labelledby="h-system">
+  <h2 id="h-system">The system</h2>
+  <div class="controls first">
     <label class="slider">
       <span class="slider-top"><span>Barrier height <var>E</var><sub>b</sub> (<var>k</var><sub>B</sub><var>T</var>)</span><output id="Eb-out"></output></span>
       <input id="Eb" type="range" min="0" max="8" step="0.1">
@@ -117,15 +42,10 @@
       <input id="xabs" type="range" min="-0.8" max="1.4" step="0.01">
     </label>
     <label class="slider">
-      <span class="slider-top"><span>Start position <var>y</var> (also set by dragging)</span><output id="y-out"></output></span>
+      <span class="slider-top"><span>Position <var>y</var> (also set by dragging any plot)</span><output id="y-out"></output></span>
       <input id="y" type="range" min="-2" max="1.9" step="0.01">
     </label>
-    <label class="slider">
-      <span class="slider-top"><span>Counting window <var>ℓ</var> (one-way fluxes)</span><output id="ell-out"></output></span>
-      <input id="ell" type="range" min="0.02" max="0.6" step="0.01">
-    </label>
   </div>
-
   <dl class="stats" aria-label="Live statistics">
     <div><dt>Time <var>t</var></dt><dd id="st-t">–</dd></div>
     <div><dt><var>t</var> / <var>τ</var>(well)</dt><dd id="st-tt">–</dd></div>
@@ -135,9 +55,134 @@
   </dl>
 </section>
 
+<section class="card timebar" aria-label="Time">
+  <div class="toolbar">
+    <div class="group">
+      <button class="btn primary" id="play" type="button">Pause</button>
+      <button class="btn" id="replay" type="button">Replay</button>
+    </div>
+    <label class="slider time-slider">
+      <span class="slider-top"><span>Time <var>t</var> (logarithmic scale)</span><output id="t-out"></output></span>
+      <input id="tk" type="range" min="0" max="320" step="1" value="0">
+    </label>
+  </div>
+</section>
+
+<section class="card idea" aria-labelledby="h-density">
+  <h2 id="h-density"><span class="num">1</span>Equilibrium, then a wall</h2>
+  <figure class="panel">
+    <canvas id="c-p" class="k-plot k-tall" aria-label="Plot against position of the equilibrium density P, dashed, and the density p of walkers not yet absorbed, filled, with the double-well energy in grey. At the start the two coincide; the wall then drains the region next to it. Drag to move the position y."></canvas>
+    <div id="ro-p" class="readout" aria-live="off"></div>
+  </figure>
+  <div class="discussion">
+    <p>At <var>t</var> = 0 the walkers are spread as the equilibrium density <var>P</var>(<var>y</var>) (dashed) and the wall switches on. The actual density <var>p</var>(<var>y</var>, <var>t</var>) = <var>P</var>(<var>y</var>)&thinsp;<var>q</var>(<var>y</var>, <var>t</var>) (filled) is first eaten away right next to the wall. The right well was part of the equilibrium ensemble, so it empties on a short timescale, and the fraction <var>N</var> still unabsorbed drops to about ½ for a symmetric double well. After that the left well keeps its equilibrium shape and only its height shrinks, slowly. That slow decay is the escape we want to describe.</p>
+    <p class="note">Try: press Replay and watch which region is depleted first. Then tilt the potential so the right well is shallower (<var>a</var> &gt; 0). Does <var>N</var> still fall to about ½?</p>
+  </div>
+</section>
+
+<section class="card idea" aria-labelledby="h-q">
+  <h2 id="h-q"><span class="num">2</span>The ratio <var>q</var> = <var>p</var>/<var>P</var> is a survival probability</h2>
+  <figure class="panel">
+    <label class="check"><input id="norm" type="checkbox"> rescale so <var>q</var> is 1 at the well bottom</label>
+    <canvas id="c-q" class="k-plot k-tall" aria-label="Plot of q against position at the chosen time, with fainter curves for earlier times and a dashed curve for the settled shape. q starts at 1 everywhere and ends flat in the left well and falling across the barrier. Drag to move the position y."></canvas>
+    <div id="ro-q" class="readout" aria-live="off"></div>
+  </figure>
+  <div class="discussion">
+    <p><var>q</var> compares the actual density with equilibrium, so it starts at 1 everywhere. By detailed balance <var>q</var>(<var>y</var>, <var>t</var>) is also the probability that a walker started at <var>y</var> has not yet reached the wall by time <var>t</var>: it is 1 at the start and 0 at the wall.</p>
+    <p>Fainter curves are earlier times (<var>t</var>/2, <var>t</var>/4, <var>t</var>/8, <var>t</var>/16). After a short time <var>q</var> stops changing shape. It is flat in the left well and falls across the barrier, and only its height decays. The dashed curve is that settled shape, computed independently from the nested integral. When the solid and dashed curves coincide the profile has settled, and the readout gives the largest remaining deviation.</p>
+    <p class="note">Try: find the time at which the deviation drops below 0.01. Is it close to the time at which the rate in section 6 levels off?</p>
+  </div>
+</section>
+
+<section class="card idea" aria-labelledby="h-flux">
+  <h2 id="h-flux"><span class="num">3</span>The net flux</h2>
+  <figure class="panel">
+    <canvas id="c-j" class="k-plot k-tall" aria-label="Plot of the net flux of probability across each position. It rises through the left well, then is flat across the barrier out to the wall. A dashed curve shows the rate k times the population behind each position. Drag to move the position y."></canvas>
+    <div id="ro-j" class="readout" aria-live="off"></div>
+  </figure>
+  <div class="discussion">
+    <p>The net rate at which probability crosses <var>y</var> to the right is <var>J</var> = −<var>D</var>&thinsp;(∂<sub><var>y</var></sub><var>p</var> + <var>β</var><var>U</var>′<var>p</var>), a diffusion term plus a drift term. With <var>p</var> = <var>P</var><var>q</var>, the <var>P</var>′ part of the diffusion term cancels the drift term exactly (because <var>P</var>′ = −<var>β</var><var>U</var>′<var>P</var>), leaving</p>
+    <math display="block"><mi>J</mi><mo>=</mo><mo form="prefix">−</mo><mi>D</mi><mspace width="0.17em"></mspace><mi>P</mi><mspace width="0.17em"></mspace><msub><mo>∂</mo><mi>y</mi></msub><mi>q</mi><mo>.</mo></math>
+    <p>Flat <var>q</var> means no flux. Once settled, <var>J</var> rises through the left well, where the population supplies it, and is flat across the barrier and out to the wall, where there is no population left to add or remove. The dashed curve is <var>k</var>(<var>t</var>) times the population behind <var>y</var>, where <var>k</var> = <var>J</var><sub>wall</sub>/<var>N</var>, and it coincides with <var>J</var> once the profile has settled. The flat value is the flux over the barrier, and the rate is <var>k</var> = <var>J</var><sub>barrier</sub>/<var>N</var><sub>well</sub>. The vertical axis rescales at every time, so look at the shape, not the height.</p>
+    <p class="note">Try: at which time does <var>J</var> first become flat across the barrier? How does the height of the plateau change afterwards?</p>
+  </div>
+</section>
+
+<section class="card idea" aria-labelledby="h-factors">
+  <h2 id="h-factors"><span class="num">4</span>Why the flux is flat: two factors that cancel</h2>
+  <figure class="panel">
+    <label class="check"><input id="log3" type="checkbox"> log scale for the three plots</label>
+    <canvas id="c-fa" class="k-plot k-mini" aria-label="The equilibrium density P against position."></canvas>
+    <canvas id="c-fb" class="k-plot k-mini" aria-label="Minus the slope of q against position."></canvas>
+    <canvas id="c-fc" class="k-plot k-mini last" aria-label="The product of the two, the net flux J against position."></canvas>
+    <div id="ro-f" class="readout" aria-live="off"></div>
+  </figure>
+  <div class="discussion">
+    <p>The flux is the product of two factors that vary in opposite directions. <var>P</var> is large in the wells and smallest at the barrier top. −∂<sub><var>y</var></sub><var>q</var> is small in the wells, where <var>q</var> is nearly flat, and largest at the barrier top. So the steepest part of <var>q</var> is not where the flux is largest. Where <var>P</var> is small, <var>q</var> must be steep to carry the same current, and where <var>P</var> is large a gentle slope is enough.</p>
+    <p>On the plateau <var>J</var> is constant, so −∂<sub><var>y</var></sub><var>q</var> = <var>J</var>/(<var>D</var>&thinsp;<var>P</var>) ∝ <var>e</var><sup><var>β</var><var>U</var></sup>: the slope of <var>q</var> follows the resistance profile of the barrier. On the log scale the first two curves are mirror images across the plateau, so their logs add to a constant.</p>
+    <p class="note">Try: switch on the log scale and move <var>y</var> across the barrier. What do the first two readings do, and what does their product do?</p>
+  </div>
+</section>
+
+<section class="card idea" aria-labelledby="h-oneway">
+  <h2 id="h-oneway"><span class="num">5</span>Forward and return flux</h2>
+  <figure class="panel">
+    <canvas id="c-ow" class="k-plot k-tall" aria-label="Plot on a logarithmic axis of the rightward and leftward one-way fluxes through each position, and their difference, the net flux. In the well the one-way fluxes are large and nearly equal. Drag to move the position y."></canvas>
+    <div id="ro-ow" class="readout" aria-live="off"></div>
+    <div class="controls">
+    <label class="slider">
+      <span class="slider-top"><span>Counting window <var>ℓ</var></span><output id="ell-out"></output></span>
+      <input id="ell" type="range" min="0.02" max="0.6" step="0.01">
+    </label>
+    </div>
+  </figure>
+  <div class="discussion">
+    <p>At equilibrium the rightward and leftward one-way fluxes through any point are equal (detailed balance), so the net flux is zero. Count crossings of a window of length <var>ℓ</var> around <var>y</var>. The rightward count is proportional to <var>q</var> at the left edge of the window, and the leftward count to <var>q</var> at the right edge, with the same equilibrium traffic <var>Φ</var>(<var>y</var>) = 1/(<var>Z</var><sub>tot</sub><var>R</var><sub><var>ℓ</var></sub>(<var>y</var>)), where <var>R</var><sub><var>ℓ</var></sub> is the resistance of the window.</p>
+    <p>In the well the two one-way fluxes are large and nearly equal, and their tiny difference is the net flux. Their ratio departs from 1 only where <var>q</var> drops, which is at the barrier: that is where the return flux is diminished. Both fall at the barrier because <var>Φ</var> is smallest there. The one-way counts depend on the window <var>ℓ</var>; the net does not.</p>
+    <p class="note">Try: widen the window. Which curves change and which does not? Where is the leftward/rightward ratio closest to 1, and where does it fall?</p>
+  </div>
+</section>
+
+<section class="card idea" aria-labelledby="h-rate">
+  <h2 id="h-rate"><span class="num">6</span>Settling into a rate</h2>
+  <figure class="panel">
+    <canvas id="c-rate" class="k-plot k-tall k-static" aria-label="Plot on logarithmic axes of the instantaneous escape rate against time. The rate starts large and settles onto a plateau at one over the mean first-passage time."></canvas>
+    <div id="ro-rate" class="readout" aria-live="off"></div>
+  </figure>
+  <div class="discussion">
+    <p>The instantaneous rate is <var>k</var>(<var>t</var>) = <var>J</var><sub>wall</sub>(<var>t</var>)/<var>N</var>(<var>t</var>): the current into the wall divided by the fraction still unabsorbed (flux over population). It starts large, because the wall drains whatever sits next to it, then settles to a plateau at 1/<var>τ</var>, evaluated at the well bottom. After the plateau escape has a single rate, and <var>N</var>(<var>t</var>) decays as <var>e</var><sup>−<var>t</var>/<var>τ</var></sup>. The plateau value is set by the resistance of the barrier, which is why the barrier controls <var>τ</var>.</p>
+    <p class="note">Try: raise <var>E</var><sub>b</sub> from 3 to 6. Does the time to settle change much? Does the final rate? Which depends exponentially on the barrier? Then weaken the barrier (<var>E</var><sub>b</sub> ≈ 0.5): does <var>k</var>(<var>t</var>) still level off?</p>
+  </div>
+</section>
+
+<section class="card idea" aria-labelledby="h-survival">
+  <h2 id="h-survival"><span class="num">7</span>Survival probability and the mean time as an area</h2>
+  <figure class="panel">
+    <canvas id="c-s" class="k-plot k-tall k-static" aria-label="Plot of the survival probability against time for a walker starting at the chosen position, with the area under it shaded up to the current time, and the survival of the whole ensemble dashed."></canvas>
+    <div id="ro-s" class="readout" aria-live="off"></div>
+  </figure>
+  <div class="discussion">
+    <p>The solid curve is <var>S</var>(<var>y</var>, <var>t</var>) for a walker that starts at the chosen <var>y</var> (this is <var>q</var> at that <var>y</var>). The dashed curve is <var>N</var>(<var>t</var>), the survival of the whole equilibrium ensemble. The shaded area up to the current time is the running integral of <var>S</var>, and its total is the mean first-passage time <var>τ</var>(<var>y</var>), because the area under a survival curve is the mean waiting time. The time axis is linear here and adapts to <var>τ</var>(<var>y</var>).</p>
+    <p class="note">Try: move the position <var>y</var> into the right well. How does the survival curve change, and why is the area so much smaller than for a start in the left well?</p>
+  </div>
+</section>
+
+<section class="card idea" aria-labelledby="h-check">
+  <h2 id="h-check"><span class="num">8</span>Check: the area under S for every start position</h2>
+  <figure class="panel">
+    <canvas id="c-check" class="k-plot k-tall" aria-label="Plot of the mean first-passage time against start position: a line from the nested integral and dots from integrating the numerical survival probability over time. They coincide."></canvas>
+    <div id="ro-check" class="readout" aria-live="off"></div>
+  </figure>
+  <div class="discussion">
+    <p>The dots are <math><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mn>0</mn><mi mathvariant="normal">∞</mi></msubsup><mi>q</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>,</mo><mi>t</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>t</mi></math>, obtained by integrating the numerical solution over time. The line is the nested integral</p>
+    <math display="block"><mi>τ</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>D</mi></mrow></mfrac><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><mi>y</mi></mrow><mrow><msub><mi>x</mi><mrow><mi mathvariant="normal">abs</mi></mrow></msub></mrow></msubsup><msup><mi>e</mi><mrow><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>y</mi><mo>′</mo><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mrow><mo lspace="0" rspace="0">(</mo><msubsup><mo largeop="true" movablelimits="false">∫</mo><mrow><msub><mi>x</mi><mi>L</mi></msub></mrow><mrow><mi>y</mi><mo>′</mo></mrow></msubsup><msup><mi>e</mi><mrow><mo form="prefix">−</mo><mi>β</mi><mi>U</mi><mrow><mo lspace="0" rspace="0" stretchy="false">(</mo><mi>z</mi><mo lspace="0" rspace="0" stretchy="false">)</mo></mrow></mrow></msup><mspace width="0.17em"></mspace><mi mathvariant="normal">d</mi><mi>z</mi><mo lspace="0" rspace="0">)</mo></mrow><mi mathvariant="normal">d</mi><mi>y</mi><mo>′</mo><mo>.</mo></math>
+    <p>The two are computed independently, so their agreement is a check on the numerics and on the derivation in the notes below, which gets the nested integral from the equation that <var>S</var> obeys.</p>
+  </div>
+</section>
+
 <section class="lesson">
   <div class="col">
-    <h2>What you are seeing</h2>
+    <h2>The story in four steps</h2>
     <ol class="steps">
       <li><strong>Equilibrium, then a wall.</strong> At <var>t</var> = 0 the walkers are spread as <var>P</var>(<var>y</var>) ∝ <var>e</var><sup>−<var>β</var><var>U</var></sup> and the wall switches on. Nothing has moved yet, so <var>q</var> = <var>p</var>/<var>P</var> = 1 everywhere.</li>
       <li><strong><var>q</var> is a survival probability.</strong> By detailed balance <var>q</var>(<var>y</var>, <var>t</var>) is the probability that a walker started at <var>y</var> has not yet reached the wall at time <var>t</var>. It is 1 at the start and 0 at the wall.</li>
@@ -147,16 +192,12 @@
   </div>
 
   <div class="col">
-    <h2>Try this</h2>
+    <h2>More to try</h2>
     <ol class="try">
-      <li>Press <b>Replay</b> and watch the <var>q</var> plot. When does the solid curve stop changing shape relative to the dashed one? Compare with the time at which the rate <var>k</var>(<var>t</var>) levels off.</li>
-      <li>In the density plot, what is lost first? Why does the ensemble remaining <var>N</var> drop to about ½ so quickly, and then change slowly?</li>
-      <li>In the flux plot, once settled, why is <var>J</var> flat across the barrier but not through the left well? (The dashed curve is a hint.)</li>
-      <li>Look at the three small plots under the flux plot. At the barrier top <var>P</var> is tiny but −∂<sub><var>y</var></sub><var>q</var> is large. Switch on the log scale: what do the two curves do across the barrier?</li>
-      <li>In the one-way flux plot, change the window <var>ℓ</var>. Which curves change, and which does not? Where is the ratio of reverse to forward flux closest to 1, and where does it fall?</li>
-      <li>Raise <var>E</var><sub>b</sub> from 3 to 6. Does the time to settle change much? Does the final rate? Which depends exponentially on the barrier?</li>
-      <li>Move the start <var>y</var> into the right well. How does the survival curve change, and why is the area so much smaller than for a start in the left well?</li>
-      <li>Weaken the barrier (<var>E</var><sub>b</sub> ≈ 0.5). Does <var>k</var>(<var>t</var>) still level off? What does that say about when a single rate makes sense?</li>
+      <li>Set <var>E</var><sub>b</sub> = 0 and <var>a</var> = 0. Is there still a plateau in the rate, or a settled shape of <var>q</var>? What does that say about when a single rate makes sense?</li>
+      <li>Put the wall exactly at the barrier top. How does the rate compare with a wall in the right well, and why?</li>
+      <li>Tilt the potential so the starting well is deeper, then shallower. Which of the eight plots change qualitatively, and which only rescale?</li>
+      <li>Compare <var>τ</var> at <var>y</var> = −1 and <var>y</var> = 1 in the check plot. Where along <var>y</var> does <var>τ</var> change most, and what does that say about where the waiting time is spent?</li>
     </ol>
   </div>
 </section>
@@ -258,7 +299,7 @@
   <summary>About the model</summary>
   <p>The same system as the demo <a href="../kramers-mfpt/index.html">Why does escape take so long?</a>: overdamped diffusion in <var>U</var>(<var>x</var>) = <var>E</var><sub>b</sub>(<var>x</var><sup>2</sup> − 1)<sup>2</sup> + <var>a</var>&thinsp;<var>x</var> with <var>β</var> = <var>D</var> = 1, a reflecting wall at <var>x</var> = −2 and an absorbing wall at <var>x</var><sub>abs</sub>. The walkers start in equilibrium, so <var>q</var> = 1.</p>
   <p>The equation for <var>q</var> is solved on a resistor–capacitor ladder of 400 cells. The capacity of a cell is the integral of <var>e</var><sup>−<var>β</var><var>U</var></sup> over it, and the resistance between neighbouring cell centres is the integral of <var>e</var><sup><var>β</var><var>U</var></sup>/<var>D</var> between them, each evaluated directly. Time is advanced with a variable-step second-order scheme (BDF2) on 320 logarithmically spaced snapshots from about 10<sup>−5</sup> to 6<var>τ</var>, which resolves the fast boundary layer and the slow decay together. The current into the wall equals −d<var>N</var>/d<var>t</var> exactly in this discretization.</p>
-  <p>The check plot reports the largest difference between the time integral of <var>q</var> and the nested integral for the current settings, typically 0.1 to 0.3% for barriers of a few <var>k</var><sub>B</sub><var>T</var>. The settled rate times <var>τ</var> is about 1.01 at <var>E</var><sub>b</sub> = 4 and closer to 1 for higher barriers; at low barriers there is no separation of timescales and no single rate. The wall is limited to −0.8 ≤ <var>x</var><sub>abs</sub> ≤ 1.4, since a wall far up the right slope needs a climb whose mean time spans too many decades for a fixed grid in time.</p>
+  <p>The check in section 8 reports the largest difference between the time integral of <var>q</var> and the nested integral for the current settings, typically 0.1 to 0.3% for barriers of a few <var>k</var><sub>B</sub><var>T</var>. The settled rate times <var>τ</var> is about 1.01 at <var>E</var><sub>b</sub> = 4 and closer to 1 for higher barriers; at low barriers there is no separation of timescales and no single rate. The wall is limited to −0.8 ≤ <var>x</var><sub>abs</sub> ≤ 1.4, since a wall far up the right slope needs a climb whose mean time spans too many decades for a fixed grid in time.</p>
   <p>Deep links: <code>?Eb=4&amp;a=0&amp;xabs=1&amp;y=-1&amp;ell=0.1</code> (ranges: <code>Eb</code> 0 to 8, <code>a</code> −1.5 to 1.5, <code>xabs</code> −0.8 to 1.4, <code>y</code> −2 to 1.9, <code>ell</code> 0.02 to 0.6). The time starts at 0 and plays once, or starts settled if your system asks for reduced motion.</p>
 </details>
 
@@ -268,6 +309,6 @@
 
 <script src="../../shared/kramers.js?v=1"></script>
 <script src="../../shared/kramers-ui.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

@@ -293,6 +293,6 @@
   $('log3').addEventListener('change', function () { dirty = true; });
   ['c-p', 'c-q', 'c-j', 'c-fa', 'c-fb', 'c-fc', 'c-ow', 'c-check'].forEach(function (id) { UI.dragX($(id), function () { return plots[id]; }, setY); });
   window.addEventListener('resize', function () { dirty = true; });
-  if (window.ResizeObserver) new ResizeObserver(function () { dirty = true; }).observe(document.querySelector('.stage'));
+  if (window.ResizeObserver) new ResizeObserver(function () { dirty = true; }).observe(document.querySelector('main'));
   window.requestAnimationFrame(frame);
 })();

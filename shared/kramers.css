@@ -17,9 +17,8 @@ canvas.k-tall { height: 300px; }
 canvas.k-mini { height: 125px; }
 canvas.k-mini.last { height: 150px; }
 canvas[hidden] { display: none; }
-.plot-stack canvas + canvas { margin-top: 8px; }
+.plot-stack canvas + canvas, canvas.k-mini + canvas.k-mini { margin-top: 8px; }
 .plot-stack.all canvas.k-plot { height: 150px; }
-.panel.wide { grid-column: 1 / -1; }
 .stage + .stage { margin-top: 16px; }
 .panel .plot-title + canvas { margin-top: 0; }
 .panel .check { margin: 4px 0 6px; }
@@ -37,9 +36,19 @@ canvas[hidden] { display: none; }
 .formula { text-align: center; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; }
 .formula math { font-size: clamp(0.8rem, 3.4vw, 1.3rem); }
 
-/* a toolbar that stays in view while you scroll through the plots */
-.toolbar.sticky { position: sticky; top: 0; z-index: 5; background: var(--card); padding: 8px 0; margin-top: -8px; border-bottom: 1px solid var(--line); }
-.toolbar.sticky .time-slider { flex: 1 1 280px; min-width: 200px; }
+/* the time bar stays in view while you scroll through the plots */
+.card.timebar { position: sticky; top: 8px; z-index: 5; padding: 10px 16px; }
+.timebar .toolbar { margin-bottom: 0; }
+.timebar .time-slider { flex: 1 1 320px; min-width: 200px; }
+@media (max-width: 640px) { .card.timebar { top: 0; border-radius: 0 0 14px 14px; } }
+
+/* one card per idea: numbered heading, the plot, then the discussion under it */
+.idea h2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 12px; font-size: 1.2rem; }
+.idea h2 .num { flex: none; display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--grid); font-size: .8em; font-weight: 700; }
+.idea .panel { margin: 0 0 14px; }
+.discussion p { max-width: 80ch; margin: 0 0 10px; }
+.discussion math[display="block"] { margin: .4em 0 .6em; text-align: left; }
+.controls.first { margin-top: 0; padding-top: 0; border-top: 0; }
 
 /* mathematics: <var> + <sub>/<sup> for symbols (as elsewhere); MathML where limits or fractions are needed */
 math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Noto Sans Math", "DejaVu Math TeX Gyre", math; font-size: 1.08em; }
